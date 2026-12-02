@@ -221,12 +221,12 @@ body {
 
 .coin__tilt {
   transform: var(--coin-tilt, none);
-  transform-style: preserve-3d;
   transition: transform 180ms ease-out;
 }
 
 .coin--turning .coin__tilt {
   transform: none;
+  transform-style: preserve-3d;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -236,25 +236,32 @@ body {
   }
 }
 
-.coin__rotor {
-  transform: rotateY(var(--coin-rest-angle, 0deg));
-  transform-style: preserve-3d;
-}
-
 .coin--gold-face {
   --coin-rest-angle: 180deg;
 }
 
-.coin__face {
+/* Render one flat face during hover or drag, including its masked layers. */
+.coin__face--back,
+.coin--gold-face:not(.coin--turning) .coin__face--front {
+  display: none;
+}
+
+.coin--gold-face .coin__face--back,
+.coin--turning .coin__face--back {
+  display: block;
+}
+
+.coin--turning .coin__face {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
-.coin__face--back {
+.coin--turning .coin__face--back {
   transform: rotateY(180deg);
 }
 
 .coin--turning .coin__rotor {
+  transform-style: preserve-3d;
   animation: coin-turn 1650ms cubic-bezier(0.19, 0.62, 0.33, 1) both;
 }
 
@@ -1008,8 +1015,9 @@ async function startCoinLighting() {
     }
 
     if (overCoin) {
-      const tiltX = (0.5 - y) * 12;
-      const tiltY = (x - 0.5) * 12;
+      const tiltRange = pointer.touch ? 18 : 12;
+      const tiltX = (0.5 - y) * tiltRange;
+      const tiltY = (x - 0.5) * tiltRange;
       tilt.style.setProperty('--coin-tilt', `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`);
     } else {
       tilt.style.removeProperty('--coin-tilt');
