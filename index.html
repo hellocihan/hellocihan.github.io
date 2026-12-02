@@ -1007,7 +1007,7 @@ async function startCoinLighting() {
       return;
     }
 
-    if (overCoin && !pointer.touch) {
+    if (overCoin) {
       const tiltX = (0.5 - y) * 12;
       const tiltY = (x - 0.5) * 12;
       tilt.style.setProperty('--coin-tilt', `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`);
